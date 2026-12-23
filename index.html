@@ -7,7 +7,8 @@
   <!-- Library PDF.js & SheetJS (XLSX) dari CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
   <style>
     :root {
       --primary: #b91c1c;
@@ -213,7 +214,8 @@
     .dupe-summary th{position:static}
     .a2-screen {max-height:65vh;overflow:auto;background:#dfe5ed;padding:16px}
     .a2-page {--a2font:'Times New Roman',serif;box-sizing:border-box;display:flex;flex-direction:column;gap:8px;background:#fff;color:#171717;width:194mm;height:279mm;padding:8mm 10mm;margin:0 auto 14px;font-family:var(--a2font);font-size:12pt;line-height:1.28;overflow:hidden;box-shadow:0 2px 10px #0002}
-    .a2-page h2{text-align:center;text-decoration:underline;letter-spacing:4px;font-size:1.35em;margin:6px 0}
+    .a2-page, .a2-page * {font-family:var(--a2font)!important}
+.a2-page h2{text-align:center;text-decoration:underline;letter-spacing:4px;font-size:1.35em;margin:6px 0}
     .a2-entry{display:grid;grid-template-columns:35mm 4mm minmax(0,1fr);padding:4px 0;border-bottom:1px solid #e2e2e2;overflow-wrap:anywhere}
     .a2-amount{font-style:italic;font-weight:bold;padding:2px 10px;background:#f0f0f0;border:1px solid #888;display:inline-block}
     .a2-signs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center;margin-top:auto;min-height:39mm;font-size:.85em}
@@ -234,7 +236,7 @@
   <div class="container">
     <div class="header">
       <h1>APLIKASI A2 BOSP REGULER</h1>
-      <p>KORWILCAMBIDDIK WURYANTORO • ARProject</p>
+      <p>KORWILCAMBIDDIK WURYANTORO • ARProject</p><button id="btnDbSettings" type="button" class="btn-outline" aria-label="Buka pengaturan database" title="Pengaturan Database" style="margin-top:12px;font-size:20px">⚙️ <span style="font-size:13px">Pengaturan</span></button>
     </div>
 
     <div class="card">
@@ -276,18 +278,17 @@
       <div><label for="city">Tempat</label><input id="city" value="Wonogiri"></div>
       <div><label for="schoolName">Kepala Sekolah</label><input id="schoolName" placeholder="Nama kepala sekolah"></div>
       <div><label for="schoolNip">NIP Kepala Sekolah</label><input id="schoolNip" placeholder="NIP" inputmode="numeric"></div>
-      <div><label for="treasurer">Bendahara BOSP</label><input id="treasurer" placeholder="Nama bendahara"></div>
-        <div><label for="treasurerNip">NIP Bendahara BOSP (opsional)</label><input id="treasurerNip" type="text" inputmode="numeric" maxlength="18" placeholder="18 digit NIP jika ada"></div>
+      <div><label for="treasurer">Bendahara BOSP</label><input id="treasurer" placeholder="Nama bendahara"></div><div><label for="treasurerNip">NIP Bendahara (opsional)</label><input id="treasurerNip" type="text" inputmode="numeric" maxlength="18" placeholder="18 digit NIP"></div>
       <div><label for="recipientMode">Penerima</label><select id="recipientMode"><option value="terlampir">Terlampir</option><option value="manual">Isi Manual</option></select></div>
-      <div id="recipientWrap" hidden><label for="recipientName">Nama Penerima</label><input id="recipientName" placeholder="Nama penerima"><label for="recipientNip" style="margin-top:9px">NIP Penerima (opsional)</label><input id="recipientNip" type="text" inputmode="numeric" maxlength="18" placeholder="18 digit NIP jika ada"></div>
+      <div id="recipientWrap" hidden><label for="recipientName">Nama Penerima</label><input id="recipientName" placeholder="Nama penerima"><label for="recipientNip" style="margin-top:8px">NIP Penerima (opsional)</label><input id="recipientNip" type="text" inputmode="numeric" maxlength="18" placeholder="18 digit NIP"></div>
       <div><label for="a2Font">Font Kwitansi A2</label><select id="a2Font"><option>Times New Roman</option><option>Arial</option><option>Calibri</option><option>Cambria</option><option>Georgia</option></select></div>
       <div><label for="paperSize">Ukuran Kertas</label><select id="paperSize"><option value="A4">A4</option><option value="F4">F4 (210 × 330 mm)</option></select></div>
     </div></div>
-    <div class="card"><strong>Database Referensi Kode</strong>
+    <div id="dbOverlay" class="overlay" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dbTitle"><h2 id="dbTitle">⚙️ Pengaturan Database</h2><div class="card"><strong>Database Referensi Kode</strong>
     <p class="fineprint">Referensi awal berasal dari Book1.xlsx. Unggah file Excel baru dengan sheet <b>database</b>, kode kegiatan di kolom A, uraian B, kode rekening D, dan rincian objek E. Mengganti referensi tidak mengubah transaksi BKU secara otomatis.</p>
     <div class="formgrid"><div><label for="dbFile">Update database (.xlsx dan .xls)</label><input type="file" id="dbFile" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></div>
     <div><label>Versi database</label><div id="dbStatus" class="fineprint" aria-live="polite">Data referensi bawaan</div></div></div>
-    <div class="actions"><button id="btnUpdateDb" type="button" class="btn-primary">Perbarui Database</button><button id="btnRestoreDb" type="button" class="btn-outline">Kembalikan Database Awal</button></div></div>
+    <div class="actions"><button id="btnUpdateDb" type="button" class="btn-primary">Perbarui Database</button><button id="btnRestoreDb" type="button" class="btn-outline">Kembalikan Database Awal</button></div></div><div class="twobutton"><button id="btnCloseDb" type="button" class="btn-secondary">Tutup Pengaturan</button></div></section></div>
     <div class="card">
       <div class="summary-bar">
         <div>
@@ -339,7 +340,7 @@
 
   
 <div id="splash" class="overlay"><div style="font-size:12px;letter-spacing:3px">APLIKASI BOSP REGULER</div><div><div class="logo" style="display:inline-block;margin-bottom:25px">A2</div><br><strong>APLIKASI A2 BOSP REGULER</strong><p class="sub">KORWILCAMBIDDIK WURYANTORO</p></div><div class="brand" style="color:#f6d89c">ARProject</div></div>
-<div id="helpOverlay" class="overlay" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><h2 id="helpTitle">Panduan Penggunaan</h2><ol><li>Pilih file PDF BKU dan klik <b>Proses PDF BKU</b>. Hanya transaksi berkode BPU yang digunakan.</li><li>Jika ada BPU dengan nomor sama, <b>wajib gabungkan</b>. Periksa seluruh nominal lalu isi uraian gabungan sebelum dapat mengekspor A2.</li><li>Periksa kode rekening, uraian, total, dan identitas penerima. Klik tabel untuk koreksi manual.</li><li>Anda dapat mengunggah file Excel referensi kode melalui bagian <b>Update Database</b>.</li><li>Pilih font dan ukuran kertas, isi NIP Bendahara atau NIP Penerima jika ada (18 digit). Pilih Isi Manual untuk memasukkan NIP Penerima. Lalu pratinjau A2, cetak/simpan PDF atau unduh Excel A2. Setiap kwitansi diatur satu halaman; periksa pratinjau cetak Excel.</li></ol><p class="alert">Kwitansi A2 meniru susunan contoh gambar. Bukan salinan persis template Excel asli. Selalu periksa hasil cetak sebelum digunakan secara resmi.</p><div class="twobutton"><button id="btnCloseHelp" class="btn-success" type="button">Mengerti, Mulai</button></div></section></div>
+<div id="helpOverlay" class="overlay" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><h2 id="helpTitle">Panduan Penggunaan</h2><ol><li>Pilih file PDF BKU dan klik <b>Proses PDF BKU</b>. Hanya transaksi berkode BPU yang digunakan.</li><li>Jika ada BPU dengan nomor sama, <b>wajib gabungkan</b>. Periksa seluruh nominal lalu isi uraian gabungan sebelum dapat mengekspor A2.</li><li>Periksa kode rekening, uraian, total, dan identitas penerima. Klik tabel untuk koreksi manual.</li><li>Anda dapat mengunggah file Excel referensi kode melalui bagian <b>Update Database</b>.</li><li>Pilih font dan ukuran kertas, isi NIP Bendahara dan NIP Penerima jika ada. Untuk Penerima pilih Isi Manual. Periksa pratinjau A2 sebelum cetak PDF atau Excel.</li></ol><p class="alert">Kwitansi A2 meniru susunan contoh gambar. Bukan salinan persis template Excel asli. Selalu periksa hasil cetak sebelum digunakan secara resmi.</p><div class="twobutton"><button id="btnCloseHelp" class="btn-success" type="button">Mengerti, Mulai</button></div></section></div>
 <div id="dupeOverlay" class="overlay" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dupeTitle"><h2 id="dupeTitle">⚠ BPU Ganda Harus Digabung</h2><p id="dupeProgress" class="alert"></p><div class="dupe-summary"><table><thead><tr><th>Tanggal</th><th>Uraian Asli</th><th>Penerimaan</th><th>Pengeluaran</th></tr></thead><tbody id="dupeRows"></tbody></table></div><p id="dupeTotal" style="font-weight:bold"></p><label for="dupeDescription">Uraian Gabungan (wajib)</label><textarea id="dupeDescription" placeholder="Tulis uraian untuk satu kwitansi A2"></textarea><p class="fineprint">Nominal dijumlahkan. Kode dan tanggal diambil dari baris pertama. Jika ada perbedaan kode atau tanggal, periksa sebelum menggabungkan. Transaksi asli tidak otomatis dihapus pada PDF sumber.</p><div id="dupeError" class="error-note" role="alert"></div><div class="twobutton"><button id="btnMerge" class="btn-success" type="button">Simpan Penggabungan</button><button id="btnCancelMerge" class="btn-outline" type="button">Tutup (belum selesai)</button></div></section></div>
 <div id="a2Overlay" class="overlay" hidden><section class="dialog" style="width:min(940px,100%)" role="dialog" aria-modal="true" aria-labelledby="a2Title"><h2 id="a2Title">Pratinjau Kwitansi A2</h2><p class="fineprint">1 BPU = 1 halaman. Tekan Cetak lalu pilih Simpan sebagai PDF bila diperlukan.</p><div class="twobutton"><button id="btnPrint" type="button" class="btn-primary">Cetak / Simpan PDF</button><button id="btnCloseA2" type="button" class="btn-outline">Tutup</button></div><div id="a2Pages" class="a2-screen"></div></section></div>
 <div id="printArea"></div>
@@ -508,8 +509,11 @@ $('btnUpdateDb').addEventListener('click',async()=>{const f=$('dbFile').files?.[
  catch(e){$('dbStatus').textContent='Update gagal: '+e.message;notice('Database lama tetap dipertahankan.',true)}});
 $('btnRestoreDb').addEventListener('click',()=>{try{localStorage.removeItem('a2-bosp-db-v1')}catch(_){}restoreDatabase();notice('Database awal dipulihkan.')});
 restoreDatabase();try{const saved=JSON.parse(localStorage.getItem('a2-bosp-db-v1')||'null');if(saved?.data?.activities&&saved?.data?.accounts)setDatabase(saved.data,saved.source||'Database tersimpan',false)}catch(_){}
+$('btnDbSettings').addEventListener('click',()=>{$('dbOverlay').hidden=false;$('btnCloseDb').focus()});
+$('btnCloseDb').addEventListener('click',()=>{$('dbOverlay').hidden=true;$('btnDbSettings').focus()});
+$('dbOverlay').addEventListener('keydown',e=>{if(e.key==='Escape')$('btnCloseDb').click()});
 $('recipientMode').addEventListener('change',()=>{$('recipientWrap').hidden=$('recipientMode').value!=='manual';if(!$('recipientWrap').hidden)$('recipientName').focus()});
-function receiptOptions(){const isManual=$('recipientMode').value==='manual';const recipient=isManual?$('recipientName').value.trim():'Terlampir';if(!recipient)throw Error('Isi nama penerima manual dahulu.');const treasurerNip=$('treasurerNip').value.trim(),recipientNip=isManual?$('recipientNip').value.trim():'';for(const [label,value] of [['NIP Bendahara',treasurerNip],['NIP Penerima',recipientNip]])if(value&&!/^\d{18}$/.test(value))throw Error(label+' harus 18 digit angka atau dikosongkan.');return {
+function receiptOptions(){const isManual=$('recipientMode').value==='manual';const recipient=isManual?$('recipientName').value.trim():'Terlampir';if(!recipient)throw Error('Isi nama penerima manual dahulu.');const treasurerNip=$('treasurerNip').value.trim(),recipientNip=isManual?$('recipientNip').value.trim():'';for(const [label,value] of [['NIP Bendahara',treasurerNip],['NIP Penerima',recipientNip]])if(value&&!/^\d{18}$/.test(value))throw Error(label+' harus 18 digit angka atau kosong.');return {
  year:$('year').value.trim(),fund:$('fund').value.trim(),city:$('city').value.trim(),school:$('schoolName').value.trim(),nip:$('schoolNip').value.trim(),treasurer:$('treasurer').value.trim(),treasurerNip,recipient,recipientNip,font:$('a2Font').value,paper:$('paperSize').value
 }}
 const words=['','Satu','Dua','Tiga','Empat','Lima','Enam','Tujuh','Delapan','Sembilan','Sepuluh','Sebelas'];
@@ -534,61 +538,102 @@ $('btnPreviewA2').addEventListener('click',()=>{if(!validData())return;try{const
 $('btnCloseA2').addEventListener('click',()=>{$('a2Overlay').hidden=true;$('btnPreviewA2').focus()});
 $('btnPrint').addEventListener('click',()=>{if(!validData())return;try{const opt=receiptOptions();applyPaper(opt);$('printArea').innerHTML=pagesHtml(opt);const target=$('printArea');target.style.display='block';target.style.position='absolute';target.style.left='-99999px';fitPages(target);target.style.display='';target.style.position='';target.style.left='';
  if($('printArea').querySelector('[data-overflow="true"]')){notice('Ada kwitansi yang terlalu panjang untuk satu halaman. Ringkas uraian sebelum mencetak.',true);return}window.print()}catch(e){notice(e.message,true)}});
-  // Add explicit OOXML print setup to every A2 worksheet. SheetJS Community does not reliably write these settings.
-  async function writeA2WorkbookOnePage(wb, filename, paper){
-   if(!window.JSZip)throw Error('Library pengaturan halaman Excel belum dimuat. Periksa koneksi internet.');
-   const raw=XLSX.write(wb,{bookType:'xlsx',type:'array'});
-   const zip=await JSZip.loadAsync(raw);
-   const parser=new DOMParser(),serializer=new XMLSerializer();
-   const NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
-   for(let i=1;i<=wb.SheetNames.length;i++){
-    const path='xl/worksheets/sheet'+i+'.xml',file=zip.file(path);
-    if(!file)throw Error('Worksheet '+i+' tidak ditemukan dalam Excel.');
-    const xml=await file.async('string'),doc=parser.parseFromString(xml,'application/xml');
-    if(doc.querySelector('parsererror'))throw Error('XML worksheet '+i+' tidak valid.');
-    const root=doc.documentElement;
-    const make=(tag)=>doc.createElementNS(NS,tag);
-    let props=root.getElementsByTagNameNS(NS,'sheetPr')[0];
-    if(!props){props=make('sheetPr');root.insertBefore(props,root.firstChild)}
-    let setupPr=props.getElementsByTagNameNS(NS,'pageSetUpPr')[0];
-    if(!setupPr){setupPr=make('pageSetUpPr');props.appendChild(setupPr)}
-    setupPr.setAttribute('fitToPage','1');setupPr.setAttribute('autoPageBreaks','0');
-    let margins=root.getElementsByTagNameNS(NS,'pageMargins')[0];
-    if(!margins){margins=make('pageMargins');const existingSetup=root.getElementsByTagNameNS(NS,'pageSetup')[0];if(existingSetup)root.insertBefore(margins,existingSetup);else root.appendChild(margins)}
-    for(const [k,v] of Object.entries({left:'0.25',right:'0.25',top:'0.25',bottom:'0.25',header:'0.1',footer:'0.1'}))margins.setAttribute(k,v);
-    let setup=root.getElementsByTagNameNS(NS,'pageSetup')[0];
-    if(!setup){setup=make('pageSetup');root.appendChild(setup)}
-    setup.setAttribute('orientation','portrait');setup.setAttribute('fitToWidth','1');setup.setAttribute('fitToHeight','1');
-    setup.setAttribute('scale','100');
-    if(paper==='F4'){
-     setup.setAttribute('paperWidth','210mm');setup.setAttribute('paperHeight','330mm');
-     setup.removeAttribute('paperSize');
-    }else{
-     setup.setAttribute('paperSize','9');setup.removeAttribute('paperWidth');setup.removeAttribute('paperHeight');
+async function saveA2ExcelOnePage(wb,filename,paper){
+ if(!window.JSZip)throw Error('Library JSZip belum dimuat. Periksa koneksi internet.');
+ const zip=await JSZip.loadAsync(XLSX.write(wb,{bookType:'xlsx',type:'array'}));
+ const ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+ for(let i=1;i<=wb.SheetNames.length;i++){
+  const path='xl/worksheets/sheet'+i+'.xml',file=zip.file(path);
+  if(!file)throw Error('Sheet Excel '+i+' tidak ditemukan.');
+  const doc=new DOMParser().parseFromString(await file.async('string'),'application/xml');
+  if(doc.getElementsByTagName('parsererror').length)throw Error('XML Excel tidak valid.');
+  const root=doc.documentElement,make=t=>doc.createElementNS(ns,t),get=t=>root.getElementsByTagNameNS(ns,t)[0];
+  let pr=get('sheetPr');if(!pr){pr=make('sheetPr');root.insertBefore(pr,root.firstChild)}
+  let fit=pr.getElementsByTagNameNS(ns,'pageSetUpPr')[0];if(!fit){fit=make('pageSetUpPr');pr.appendChild(fit)}fit.setAttribute('fitToPage','1');
+  let margins=get('pageMargins');if(!margins){margins=make('pageMargins');const existing=get('pageSetup');if(existing)root.insertBefore(margins,existing);else root.appendChild(margins)}
+  for(const [k,v] of Object.entries({left:'0.25',right:'0.25',top:'0.25',bottom:'0.25',header:'0.1',footer:'0.1'}))margins.setAttribute(k,v);
+  let setup=get('pageSetup');if(!setup){setup=make('pageSetup');root.appendChild(setup)}
+  setup.setAttribute('orientation','portrait');setup.setAttribute('fitToWidth','1');setup.setAttribute('fitToHeight','1');setup.removeAttribute('scale');
+  if(paper==='F4'){setup.setAttribute('paperWidth','210mm');setup.setAttribute('paperHeight','330mm');setup.removeAttribute('paperSize')}
+  else{setup.setAttribute('paperSize','9');setup.removeAttribute('paperWidth');setup.removeAttribute('paperHeight')}
+  zip.file(path,new XMLSerializer().serializeToString(doc));
+ }
+ const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+// Styled Excel A2 layout follows the reference receipt, with one receipt per print page.
+$('btnExcelA2').addEventListener('click',async()=>{
+ if(!validData())return;
+ if(!window.ExcelJS){notice('Library ExcelJS belum dimuat. Periksa koneksi internet.',true);return}
+ $('btnExcelA2').disabled=true;
+ try{
+  const opt=receiptOptions(),wb=new ExcelJS.Workbook();wb.creator='A2 BOSP REGULER';
+  const thin={style:'thin',color:{argb:'FF8D8D8D'}},medium={style:'medium',color:{argb:'FF222222'}};
+  const font={name:opt.font,size:10,color:{argb:'FF111111'}};
+  const center={horizontal:'center',vertical:'middle',wrapText:true},left={horizontal:'left',vertical:'middle',wrapText:true};
+  const orderedRows=ordered();
+  orderedRows.forEach((r,i)=>{
+   const v=a2Info(r,i,opt),name=('A2_'+v.number).replace(/[\\/*?:\[\]]/g,'').slice(0,28);
+   const ws=wb.addWorksheet(name||('A2_'+(i+1)),{pageSetup:{paperSize:opt.paper==='F4'?undefined:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:1,showGridLines:false,horizontalCentered:true,verticalCentered:false,margins:{left:.25,right:.25,top:.25,bottom:.25,header:.1,footer:.1}}});
+   ws.views=[{state:'normal',showGridLines:false}];
+   ws.columns=Array.from({length:12},()=>({width:11}));
+   ws.getColumn(1).width=12;ws.getColumn(2).width=10;ws.getColumn(3).width=3;
+   for(let j=1;j<=39;j++){ws.getRow(j).height=16;for(let c=1;c<=12;c++){const cell=ws.getRow(j).getCell(c);cell.font={...font};cell.alignment={...left}}}
+   const merge=(range,text,opts={})=>{ws.mergeCells(range);const cell=ws.getCell(range.split(':')[0]);cell.value=text??'';cell.alignment={...left,...(opts.alignment||{})};cell.font={...font,...(opts.font||{})};if(opts.fill)cell.fill=opts.fill;if(opts.border)cell.border=opts.border;return cell};
+   const line=(row,label,value)=>{merge('A'+row+':B'+row,label);ws.getCell('C'+row).value=':';merge('D'+row+':L'+row,value)};
+   line(1,'No. Ref',v.number);line(2,'Tahun Anggaran',v.year);line(3,'Kode Rekening',v.rekening);
+   ws.getRow(4).height=8;
+   merge('A5:L5','K W I T A N S I',{font:{bold:true,italic:true,size:14},alignment:center});ws.getRow(5).height=28;
+   ws.getRow(6).height=10;
+   line(7,'Telah terima dari',v.fund);
+   merge('A8:B8','Banyaknya uang');ws.getCell('C8').value=':';merge('D8:L8',v.amount,{font:{bold:true,italic:true,size:12}});ws.getCell('D8').numFmt='"Rp "#,##0';ws.getRow(8).height=22;
+   line(9,'Terbilang',v.terbilang);ws.getRow(9).height=25;
+   ws.getRow(10).height=8;
+   merge('A11:B12','Keperluan');ws.getCell('C11').value=':';merge('D11:L12',v.uraian);ws.getRow(11).height=24;ws.getRow(12).height=24;
+   ws.getRow(13).height=8;
+   merge('A14:B15','Untuk sub kegiatan');ws.getCell('C14').value=':';merge('D14:L15',v.kegiatan+' - '+v.kegiatanUraian);ws.getRow(14).height=25;ws.getRow(15).height=25;
+   line(16,'Standar Nasional',v.standar);line(17,'Program',v.program);line(18,'Kegiatan',v.kegiatanUraian);ws.getRow(18).height=35;
+   merge('G20:L20',v.city+', '+v.date,{alignment:{horizontal:'right',vertical:'middle'}});ws.getRow(20).height=20;
+   merge('A22:D22','Setuju Dibayar');merge('A23:D23','Kepala Sekolah');merge('E22:H23','Bendahara BOSP');merge('I22:L23','Yang Menerima');
+   for(const key of ['A22','A23','E22','I22'])ws.getCell(key).alignment=center;
+   for(let j=24;j<=28;j++)ws.getRow(j).height=17;
+   merge('A29:D29',v.school||'_________________',{font:{bold:true,underline:true},alignment:center});
+   merge('E29:H29',v.treasurer||'_________________',{font:{bold:true,underline:true},alignment:center});
+   merge('I29:L29',v.nativeRecipient,{font:{bold:true,underline:v.nativeRecipient!=='Terlampir'},alignment:center});
+   merge('A30:D30',v.nip?'NIP. '+v.nip:'',{alignment:center});
+   merge('E30:H30',v.treasurerNip?'NIP. '+v.treasurerNip:'',{alignment:center});
+   merge('I30:L30',v.nativeRecipient==='Terlampir'?'':(v.recipientNip?'NIP. '+v.recipientNip:''),{alignment:center});
+   ws.getRow(31).height=12;
+   merge('A32:D32','Perhitungan Pajak',{font:{bold:true},alignment:center});
+   merge('E32:I33','Telah dicatat dalam Buku Persediaan (untuk pembayaran barang pakai habis)');
+   merge('J32:L33','Nama dan alamat penerima',{alignment:center});
+   merge('A33:D33','');
+   merge('A34:D34','PPh : '+(v.pajak||''));merge('A35:D35','NPWP : '+(v.npwp||''));merge('A36:D36','Gol : '+(v.gol||''));
+   merge('E34:I34','Pada tanggal :');merge('E35:I35','No. :');
+   for(let row=32;row<=37;row++){ws.getRow(row).height=row===33?28:22}
+   for(const range of ['A32:D37','E32:I37','J32:L37']){
+    const [start,end]=range.split(':'),a=ws.getCell(start),z=ws.getCell(end);
+    const top=a.row,bottom=z.row,lcol=a.col,rcol=z.col;
+    for(let row=top;row<=bottom;row++)for(let col=lcol;col<=rcol;col++){
+     const cell=ws.getRow(row).getCell(col),bd={...cell.border};
+     if(row===top)bd.top=thin;if(row===bottom)bd.bottom=thin;
+     if(col===lcol)bd.left=thin;if(col===rcol)bd.right=thin;
+     cell.border=bd;
     }
-    zip.file(path,serializer.serializeToString(doc));
    }
-   const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
-   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-  }
-$('btnExcelA2').addEventListener('click',async()=>{if(!validData())return;if(!window.XLSX){notice('Library Excel tidak tersedia.',true);return}
- try{const opt=receiptOptions(),wb=XLSX.utils.book_new(),sheetCounter=new Map();ordered().forEach((r,i)=>{
-  const v=a2Info(r,i,opt),grid=Array.from({length:39},()=>Array(12).fill('')),put=(row,col,val)=>grid[row-1][col-1]=val??'';
-  put(1,1,'No. Ref');put(1,4,v.number);put(2,1,'Tahun Anggaran');put(2,4,v.year);put(3,1,'Kode Rekening');put(3,4,v.rekening);
-  put(5,5,'K W I T A N S I');put(7,1,'Telah terima dari');put(7,4,v.fund);put(8,1,'Banyaknya uang');put(8,4,v.amount);put(9,1,'Terbilang');put(9,4,v.terbilang);
-  put(11,1,'Keperluan');put(11,4,v.uraian);put(13,1,'Rincian Objek');put(13,4,v.objek);put(15,1,'Untuk sub kegiatan');put(15,4,v.kegiatan+' - '+v.kegiatanUraian);
-  put(17,1,'Standar Nasional');put(17,4,v.standar);put(18,1,'Program');put(18,4,v.program);put(19,1,'Kegiatan');put(19,4,v.kegiatanUraian);
-  put(22,7,v.city+', '+v.date);put(24,1,'Setuju Dibayar / Kepala Sekolah');put(24,5,'Bendahara BOSP');put(24,9,'Yang Menerima');put(29,1,v.school);put(30,1,'NIP: '+v.nip);put(29,5,v.treasurer);put(30,5,v.treasurerNip?'NIP: '+v.treasurerNip:'');put(29,9,v.nativeRecipient);put(30,9,v.nativeRecipient==='Terlampir'?'':(v.recipientNip?'NIP: '+v.recipientNip:''));
-  put(32,1,'Perhitungan Pajak');put(33,1,'PPh: '+v.pajak);put(34,1,'NPWP: '+v.npwp);put(35,1,'Gol: '+v.gol);put(32,6,'Telah dicatat dalam Buku Persediaan');put(37,1,'Dibukukan di BKU, tanggal: '+v.date);put(37,10,'No. '+v.number);
-  const ws=XLSX.utils.aoa_to_sheet(grid);ws['!cols']=Array.from({length:12},()=>({wch:13}));ws['!rows']=Array.from({length:39},(_,idx)=>({hpt:[10,14,18].includes(idx)?45:23}));
-  ws['!merges']=[[4,4,4,8],[6,3,6,11],[8,3,8,11],[10,3,10,11],[12,3,12,11],[14,3,14,11],[16,3,16,11],[17,3,17,11],[18,3,18,11],[21,6,21,11]].map(([sr,sc,er,ec])=>({s:{r:sr,c:sc},e:{r:er,c:ec}}));
-  if(ws['D8']){ws['D8'].z='"Rp "#,##0'}for(const col of ['D1','D3'])if(ws[col]){ws[col].t='s';ws[col].v=String(ws[col].v)}
-  ws['!margins']={left:.25,right:.25,top:.25,bottom:.25,header:.1,footer:.1};
-  // SheetJS Community may not preserve print-fit or font styling in all Excel versions.
-  const name=String(v.number).replace(/[\\/:*?\[\]]/g,'').slice(0,24),index=(sheetCounter.get(name)||0)+1;sheetCounter.set(name,index);
-  XLSX.utils.book_append_sheet(wb,ws,(name+(index>1?'_'+index:'')).slice(0,31));
- });await writeA2WorkbookOnePage(wb,safeName($('fileName').value)+'_KWITANSI_A2.xlsx',opt.paper);notice('Excel A2 dibuat dengan pengaturan satu kwitansi per halaman. Periksa pratinjau cetak Excel dan ukuran kertas printer.')}
- catch(e){notice('Gagal ekspor Excel A2: '+e.message,true)}});
+   ws.getRow(38).height=9;
+   merge('A39:I39','Telah dibukukan di Buku Kas Umum bendahara tanggal: '+v.date);
+   merge('J39:L39','No. '+v.number);
+   ws.getRow(39).height=22;
+   for(let c=1;c<=12;c++){ws.getCell(1,c).border={...ws.getCell(1,c).border,top:medium};ws.getCell(39,c).border={...ws.getCell(39,c).border,bottom:medium}}
+   for(let row=1;row<=39;row++){ws.getCell(row,1).border={...ws.getCell(row,1).border,left:medium};ws.getCell(row,12).border={...ws.getCell(row,12).border,right:medium}}
+   ws.printArea='A1:L39';ws.pageSetup.printArea='A1:L39';
+   if(opt.paper==='F4'){ws.pageSetup.paperWidth='210mm';ws.pageSetup.paperHeight='330mm'}
+  });
+  const buf=await wb.xlsx.writeBuffer(),blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=safeName($('fileName').value)+'_KWITANSI_A2.xlsx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  notice('Excel kwitansi berformat cetak berhasil dibuat. Periksa pratinjau cetak sebelum digunakan.');
+ }catch(e){notice('Gagal ekspor Excel A2: '+e.message,true)}finally{$('btnExcelA2').disabled=false}
+});
 $('btnHelp').addEventListener('click',()=>{$('helpOverlay').hidden=false;$('btnCloseHelp').focus()});
 $('btnCloseHelp').addEventListener('click',()=>{$('helpOverlay').hidden=true;$('btnHelp').focus()});
 $('helpOverlay').addEventListener('keydown',e=>{if(e.key==='Escape')$('btnCloseHelp').click();if(e.key==='Tab'){e.preventDefault();$('btnCloseHelp').focus()}});
